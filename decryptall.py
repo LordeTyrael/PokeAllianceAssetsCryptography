@@ -10,7 +10,7 @@ OUT_DIR = "decrypted"
 SKIP_EXT = {".exe", ".dll", ".log", ".old", ".dmp", ".bak"}
 
 HARD = bytes.fromhex(
-    "4134b92fc9efc14977d582971a767931889000d4456c2443eb1b40732c60cd3e"
+    "69dd0df6b37795ec083c15f1833c4ca7dffdb515108c98870a5b78f7e4f4bfae"
 )
 
 

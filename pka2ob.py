@@ -9,7 +9,7 @@ from pathlib import Path
 SRC_DIR = Path("decrypted/data/things")
 OUT_DIR = Path("objectbuilder")
 
-DAT_SIGNATURE = 0x542143B0 # stock 10.56, registered in OB 0.6.0 versions.xml
+DAT_SIGNATURE = 0x542143B0 # stock 10.56
 SPR_SIGNATURE = 0x542143DE
 SRC_SPR_SIGNATURE = 0x5D97AB7B
 SRC_DAT_SIGNATURE = 0xBCBCF8F6
@@ -49,7 +49,7 @@ def parse_dat(data: bytes):
             elif a == 0x2A:
                 pos += 16
             elif a == 0x2C: 
-                pos += 1 + 4 * data[pos]  # all 100 ms here, write_record synthesizes them
+                pos += 1 + 4 * data[pos]
             elif a in FIXED_LEN_ATTRS:
                 pos += FIXED_LEN_ATTRS[a]
             else:
@@ -66,7 +66,6 @@ def parse_dat(data: bytes):
         n = w * h * layers * px * py * pz * frames
         if n > 65536:
             raise ValueError(f"rid {rid}: bad sprite list size {n}")
-        # sequential read, NO permutation...
         sids = list(struct.unpack_from(f"<{n}I", data, pos))
         pos += 4 * n
         return {"w": w, "h": h, "exact": exact, "layers": layers,
@@ -76,7 +75,7 @@ def parse_dat(data: bytes):
     for ci, expected in enumerate(counts):
         recs = []
         for i in range(expected):
-            if pos >= len(data):  # missile header count lies, read-until-EOF
+            if pos >= len(data):
                 print(f"[!] category {ci}: header says {expected}, file has {len(recs)}")
                 break
             recs.append(parse_record(i))
@@ -112,7 +111,6 @@ def write_record(buf: bytearray, rec: dict, is_outfit: bool) -> None:
         buf.append(rec["exact"])
     buf.extend((rec["layers"], rec["px"], rec["py"], rec["pz"], rec["frames"]))
     if rec["frames"] > 1:
-        # synthesized animator (client uses 100 ms phases too)
         buf.extend(struct.pack("<BIB", 0, 0, 0))
         for _ in range(rec["frames"]):
             buf.extend(struct.pack("<II", 100, 100))
